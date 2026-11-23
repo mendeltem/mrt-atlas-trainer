@@ -36,8 +36,11 @@
   https://github.com/niivue/niivue
 
 ## 5. Schriftarten
-- **Google Fonts** (z. B. Bricolage Grotesque, JetBrains Mono, Newsreader):
-  SIL Open Font License 1.1 — frei nutzbar; werden zur Laufzeit von Google Fonts geladen.
+- **Bricolage Grotesque, JetBrains Mono, Newsreader**: SIL Open Font License 1.1,
+  frei nutzbar. Die Dateien liegen im Ordner `fonts/` (aus Fontsource 5.3.0,
+  Teilmengen latin und latin-ext), die Lizenztexte daneben als `OFL-*.txt`.
+  Die Seite lädt sie nicht mehr von Google Fonts, damit beim Öffnen keine
+  IP-Adresse an Google geht.
 
 ---
 
