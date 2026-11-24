@@ -29,6 +29,9 @@
   http://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009 — frei für Forschung/Lehre mit Attribution.
 - **FSL MNI152_T1_2mm:** verteilt mit FSL (FSL-Lizenz, nicht-kommerziell);
   hier bezogen über das HCP-Pipelines-Repository (Washington University).
+- **FSL MNI152_T1_0.5mm:** dieselbe Vorlage mit 0,5-mm-Voxeln, aus der FSL-Distribution 6.0.7
+  (`data/standard`, FSL-Lizenz, nicht-kommerziell). Daraus ist seit 23.11.2026 das angezeigte Graubild
+  geschnitten (`build/01_grey_sheets.py`).
 - **Zitat:** Fonov V. et al. *Unbiased average age-appropriate atlases…* NeuroImage 54(1):313–327, 2011.
 
 ## 4. Demo-/Beispieldaten

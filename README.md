@@ -127,6 +127,10 @@ into the region name — deterministic, no ML. In Easy mode the same label IDs a
 mapped to cluster colors on the fly; in Medium mode region names are stripped of
 their side suffix. Everything is embedded as Base64 into a single HTML file.
 
+The grey brain picture is cut from the FSL template `MNI152_T1_0.5mm` with 3 x 3 picture
+points per point of the label map (`build/01_grey_sheets.py` writes the three sheets into
+`index.html`). The label maps stay on the 2 mm grid of the atlases.
+
 ## Self-hosting
 
 It's a single static file — just serve `index.html` on any static host
