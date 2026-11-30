@@ -1257,7 +1257,8 @@ function regionLinks(idx){
 }
 // Lecture films (English, voice) for regions that have one
 const LECTURES=[
- {re:/Pallidum|pallidus/i, src:'films/globus_pallidus.mp4', en:'Globus pallidus', de:'Globus pallidus', t:'3:25'}
+ {re:/Pallidum|pallidus/i, src:'films/globus_pallidus.mp4', en:'Globus pallidus', de:'Globus pallidus', t:'3:25'},
+ {re:/Putamen/i, src:'films/atlas_medium_putamen.mp4', en:'The putamen', de:'Das Putamen', t:'3:45'}
 ];
 // Easy-level overview film per group (index into CLUSTERS_EN)
 const GROUP_FILMS={
@@ -1274,8 +1275,10 @@ const GROUP_FILMS={
 function lectureLinks(idx){
   if(isExtra(atlas)) return '';
   const lbl = atlas==='aal' ? (labels[idx]||'') : (HO_EN[idx]||'');
-  const g=clusterGid(idx); const gf=g>=0?GROUP_FILMS[CLUSTERS_EN[g]]:null;
-  const hits=(gf?[gf]:[]).concat(LECTURES.filter(L=>L.re.test(lbl)));
+  // Easy: the group's overview film; Medium/Hard: only the film about this one region
+  let hits;
+  if(level==='easy'){ const g=clusterGid(idx); const gf=g>=0?GROUP_FILMS[CLUSTERS_EN[g]]:null; hits=gf?[gf]:[]; }
+  else hits=LECTURES.filter(L=>L.re.test(lbl));
   if(!hits.length) return '';
   const head=LANG==='de'?'Vorlesung (Englisch):':'Lecture:';
   return '<div class="lecRow">'+head+' '+hits.map(L=>'<button class="lecBtn" data-film="'+L.src+'">&#9654; '+L[LANG==='de'?'de':'en']+' ('+L.t+')</button>').join(' ')+'</div>';
