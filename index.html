@@ -1257,13 +1257,21 @@ function regionLinks(idx){
 }
 // Lecture films (English, voice) for regions that have one
 const LECTURES=[
- {re:/Pallidum|pallidus/i, src:'films/globus_pallidus.mp4', en:'Globus pallidus', de:'Globus pallidus', t:'3:25'},
- {re:/Caudate|Putamen|Pallidum|pallidus|Accumbens/i, src:'films/basal_ganglia_overview.mp4', en:'The basal ganglia', de:'Die Basalganglien', t:'3:42'}
+ {re:/Pallidum|pallidus/i, src:'films/globus_pallidus.mp4', en:'Globus pallidus', de:'Globus pallidus', t:'3:25'}
 ];
+// Easy-level overview film per group (index into CLUSTERS_EN)
+const GROUP_FILMS={
+ 'Basal ganglia':{src:'films/basal_ganglia_overview.mp4', en:'The basal ganglia', de:'Die Basalganglien', t:'3:42'},
+ 'Thalamus':{src:'films/atlas_easy_thalamus.mp4', en:'The thalamus', de:'Der Thalamus', t:'2:27'},
+ 'Limbic system':{src:'films/atlas_easy_limbic_system.mp4', en:'The limbic system', de:'Das limbische System', t:'2:22'},
+ 'Insula':{src:'films/atlas_easy_insula.mp4', en:'The insula', de:'Die Insel', t:'2:36'},
+ 'Brainstem & cerebellum':{src:'films/atlas_easy_brainstem_cerebellum.mp4', en:'Brainstem and cerebellum', de:'Hirnstamm und Kleinhirn', t:'2:42'}
+};
 function lectureLinks(idx){
   if(isExtra(atlas)) return '';
   const lbl = atlas==='aal' ? (labels[idx]||'') : (HO_EN[idx]||'');
-  const hits=LECTURES.filter(L=>L.re.test(lbl));
+  const g=clusterGid(idx); const gf=g>=0?GROUP_FILMS[CLUSTERS_EN[g]]:null;
+  const hits=(gf?[gf]:[]).concat(LECTURES.filter(L=>L.re.test(lbl)));
   if(!hits.length) return '';
   const head=LANG==='de'?'Vorlesung (Englisch):':'Lecture:';
   return '<div class="lecRow">'+head+' '+hits.map(L=>'<button class="lecBtn" data-film="'+L.src+'">&#9654; '+L[LANG==='de'?'de':'en']+' ('+L.t+')</button>').join(' ')+'</div>';
