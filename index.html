@@ -250,6 +250,10 @@
   .tutBtn{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;background:var(--accent2);color:#04201d;
     border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
   .tutBtn:hover{filter:brightness(1.1)}
+  .lecRow{margin-top:9px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .lecBtn{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;background:var(--accent2);color:#04201d;
+    border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+  .lecBtn:hover{filter:brightness(1.1)}
   #tutModal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
   #tutModal.open{display:flex}
   #tutModal .box{position:relative;width:min(1100px,100%)}
@@ -1249,7 +1253,20 @@ function regionLinks(idx){
   const lblWiki=LANG==='de'?'Wikipedia':'Wikipedia';
   const lblRadio='Radiopaedia';
   const intro=LANG==='de'?'Weiterlesen:':'Read more:';
-  return intro+' <a href="'+wiki+'" target="_blank" rel="noopener">'+lblWiki+'</a> · <a href="'+radio+'" target="_blank" rel="noopener">'+lblRadio+'</a>';
+  return intro+' <a href="'+wiki+'" target="_blank" rel="noopener">'+lblWiki+'</a> · <a href="'+radio+'" target="_blank" rel="noopener">'+lblRadio+'</a>'+lectureLinks(idx);
+}
+// Lecture films (English, voice) for regions that have one
+const LECTURES=[
+ {re:/Pallidum|pallidus/i, src:'films/globus_pallidus.mp4', en:'Globus pallidus', de:'Globus pallidus', t:'3:25'},
+ {re:/Caudate|Putamen|Pallidum|pallidus|Accumbens/i, src:'films/basal_ganglia_overview.mp4', en:'The basal ganglia', de:'Die Basalganglien', t:'3:42'}
+];
+function lectureLinks(idx){
+  if(isExtra(atlas)) return '';
+  const lbl = atlas==='aal' ? (labels[idx]||'') : (HO_EN[idx]||'');
+  const hits=LECTURES.filter(L=>L.re.test(lbl));
+  if(!hits.length) return '';
+  const head=LANG==='de'?'Vorlesung (Englisch):':'Lecture:';
+  return '<div class="lecRow">'+head+' '+hits.map(L=>'<button class="lecBtn" data-film="'+L.src+'">&#9654; '+L[LANG==='de'?'de':'en']+' ('+L.t+')</button>').join(' ')+'</div>';
 }
 
 function coreKey(lab){
@@ -2109,11 +2126,13 @@ for(const key in XATL){
 </script>
 <script>
 (()=>{const m=document.getElementById('tutModal'),v=document.getElementById('tutVideo');
+window.openFilm=(src,poster)=>{v.poster=poster||'';if(v.getAttribute('src')!==src)v.src=src;v.currentTime=0;m.classList.add('open');v.play().catch(()=>{});};
 const close=()=>{m.classList.remove('open');v.pause();};
-document.getElementById('tutBtn').addEventListener('click',()=>{m.classList.add('open');v.play().catch(()=>{});});
+document.getElementById('tutBtn').addEventListener('click',()=>openFilm('tutorial.mp4','tutorial_poster.jpg'));
 document.getElementById('tutClose').addEventListener('click',close);
 m.addEventListener('click',e=>{if(e.target===m)close();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open'))close();});})();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open'))close();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-film]');if(b){e.preventDefault();openFilm(b.dataset.film);}});})();
 </script>
 </body>
 </html>
