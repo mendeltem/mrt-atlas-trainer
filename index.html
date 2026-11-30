@@ -247,6 +247,15 @@
   body.mobile #stRestart,body.mobile #stMore,body.mobile #stRetry,body.mobile #stAgainAll,body.mobile #stGoExplore{min-height:46px}
   body.mobile #stKeys{display:none}
   body.mobile .sbDetail{font-size:14px}
+  .tutBtn{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;background:var(--accent2);color:#04201d;
+    border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+  .tutBtn:hover{filter:brightness(1.1)}
+  #tutModal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+  #tutModal.open{display:flex}
+  #tutModal .box{position:relative;width:min(1100px,100%)}
+  #tutModal video{width:100%;border-radius:10px;background:#000;display:block}
+  #tutClose{position:absolute;top:-40px;right:0;background:transparent;border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:4px 10px;cursor:pointer;font-size:14px}
 </style>
 </head>
 <body>
@@ -266,11 +275,16 @@
     <button data-level="med" data-i18n="lv_med">Mittel</button>
     <button data-level="hard" data-i18n="lv_hard">Schwer</button>
   </div>
+  <button id="tutBtn" class="tutBtn" title="3:44 film: how to use the trainer">&#9654; Tutorial Video</button>
   <div class="seg mob-collapse" id="langSeg">
     <button data-l="de">DE</button>
     <button data-l="en" class="on">EN</button>
   </div>
 </header>
+<div id="tutModal" role="dialog" aria-label="Tutorial video"><div class="box">
+  <button id="tutClose" aria-label="Close">&#10005; Close</button>
+  <video id="tutVideo" controls preload="none" poster="tutorial_poster.jpg" src="tutorial.mp4"></video>
+</div></div>
 
 <main>
   <div class="stage">
@@ -2092,6 +2106,14 @@ for(const key in XATL){
   const btn=document.createElement('button'); btn.dataset.a=key; btn.textContent=x.name; seg.appendChild(btn);
   if(x.group==='wm') $('wmGroup').style.display='';
 }
+</script>
+<script>
+(()=>{const m=document.getElementById('tutModal'),v=document.getElementById('tutVideo');
+const close=()=>{m.classList.remove('open');v.pause();};
+document.getElementById('tutBtn').addEventListener('click',()=>{m.classList.add('open');v.play().catch(()=>{});});
+document.getElementById('tutClose').addEventListener('click',close);
+m.addEventListener('click',e=>{if(e.target===m)close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open'))close();});})();
 </script>
 </body>
 </html>
