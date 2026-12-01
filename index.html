@@ -308,7 +308,7 @@
       </div>
       <div class="seg mob-collapse" id="viewSeg" style="margin-left:4px">
         <button data-v="axial" class="on">Axial</button>
-        <button data-v="coronal">Coronar</button>
+        <button data-v="coronal" data-i18n="v_coronal">Coronar</button>
         <button data-v="sagittal">Sagittal</button>
       </div>
       <label class="mob-collapse"><span data-i18n="tb_atlas">Deckkraft</span> <input type="range" id="opacity" min="0" max="100" value="45" style="width:90px"></label>
@@ -461,7 +461,7 @@
         </div>
       </div>
       <div class="stats" id="stStats">
-        <div class="stat ok"><b id="stCorrect">0</b><span data-i18n="s_correct"></span></div>
+        <div class="stat ok"><b id="stCorrect">0</b><span data-i18n="st_right"></span></div>
         <div class="stat bad"><b id="stWrong">0</b><span data-i18n="s_wrong"></span></div>
         <div class="stat"><b id="stLeft">0</b><span data-i18n="s_left"></span></div>
       </div>
@@ -588,7 +588,7 @@ const T={
    dk_known:'✓ = 3× in Folge richtig',dk_count:'{n} gesammelt',
    st_opts:'⚙ Optionen',st_format:'Format',st_cards:'Karteikarten',st_mc:'Multiple Choice',st_dir:'Gefragt',st_fwd:'Funktion',st_rev:'Region',st_mix:'Gemischt',
    st_ask_fwd:'Was macht diese Struktur?',st_ask_rev:'Welche Struktur passt dazu?',st_reveal:'Antwort zeigen',st_again:'✗ Nochmal',st_known:'✓ Gewusst',
-   st_wrong:'✗ Falsch – kommt gleich nochmal',st_retry:'Nur Fehler üben',st_restart:'Neu starten',st_more:'＋ Mehr sammeln',st_goto:'Zum Erkunden',
+   st_wrong:'✗ Falsch – kommt gleich nochmal',st_right:'Richtig',st_prog:'{n} / {m} richtig',st_mastered:'Gemeistert ✓',v_coronal:'Coronar',st_retry:'Nur Fehler üben',st_restart:'Neu starten',st_more:'＋ Mehr sammeln',st_goto:'Zum Erkunden',
    st_empty_k:'Lernen · noch leer',st_empty:'Noch nichts gesammelt. Klick im Modus „Erkunden" auf Hirnregionen – sie landen automatisch in deiner Sammlung.',
    st_keys_mc:'Tastatur: 1–4 = Antwort · Leertaste = weiter',st_keys_cards:'Tastatur: Leertaste = umdrehen · 1 = Nochmal · 2 = Gewusst',
    footer_html:'<b>Quellen</b> — Atlanten: AAL (Automated Anatomical Labeling, Tzourio-Mazoyer et al., NeuroImage 2002) und Harvard-Oxford (Desikan et al. 2006; Makris et al. 2006), Teil von FSL – FMRIB Software Library (fsl.fmrib.ox.ac.uk). MRT-Vorlage: MNI152 (ICBM 152, nonlinear 2009). Bilddaten via NiiVue/GitHub, in Python zu Slices vorgerendert und auf die Hirnmaske beschnitten. <a href="norms.html">Normale Hirnvolumen (Frauen/Männer, SynthSeg) →</a>'},
@@ -621,7 +621,7 @@ const T={
    dk_known:'✓ = right 3× in a row',dk_count:'{n} collected',
    st_opts:'⚙ Options',st_format:'Format',st_cards:'Flashcards',st_mc:'Multiple choice',st_dir:'Ask for',st_fwd:'Function',st_rev:'Region',st_mix:'Mixed',
    st_ask_fwd:'What does this structure do?',st_ask_rev:'Which structure fits this?',st_reveal:'Show answer',st_again:'✗ Again',st_known:'✓ Knew it',
-   st_wrong:'✗ Wrong – will come back soon',st_retry:'Practise mistakes only',st_restart:'Restart',st_more:'＋ Collect more',st_goto:'Go to Explore',
+   st_wrong:'✗ Wrong – will come back soon',st_right:'Right',st_prog:'{n} / {m} right',st_mastered:'Mastered ✓',v_coronal:'Coronal',st_retry:'Practise mistakes only',st_restart:'Restart',st_more:'＋ Collect more',st_goto:'Go to Explore',
    st_empty_k:'Study · still empty',st_empty:'Nothing collected yet. Click brain regions in Explore mode – they land in your collection automatically.',
    st_keys_mc:'Keyboard: 1–4 = answer · Space = next',st_keys_cards:'Keyboard: Space = flip · 1 = Again · 2 = Knew it',
    footer_html:'<b>Sources</b> — Atlases: AAL (Automated Anatomical Labeling, Tzourio-Mazoyer et al., NeuroImage 2002) and Harvard-Oxford (Desikan et al. 2006; Makris et al. 2006), part of FSL – FMRIB Software Library (fsl.fmrib.ox.ac.uk). MRI template: MNI152 (ICBM 152, nonlinear 2009). Image data via NiiVue/GitHub, pre-rendered to slices in Python and clipped to the brain mask. <a href="norms.html">Normal brain volumes (women/men, SynthSeg) →</a>'}
@@ -2054,14 +2054,19 @@ function rateStudy(ok){
   else{ study.wrongClicks++; study.firstWrong.add(k); deckBox[k]=0; }
   study.lastOk=ok; saveDeck(); updateStudyStats();
 }
+// Fortschritt zum Haken: gemeistert erst ab KNOWN_BOX richtigen Antworten in Folge
+function studyProgress(k){
+  const n=deckBox[k]||0;
+  return n>=KNOWN_BOX?T[LANG].st_mastered:T[LANG].st_prog.replace('{n}',n).replace('{m}',KNOWN_BOX);
+}
 function answerStudy(btn,val,correct){
   if(!study||study.answered) return; study.answered=true;
   const bs=[...document.querySelectorAll('#stOpts .opt')], ok=val===correct, fb=$('stFeedback');
   bs.forEach(b=>b.disabled=true);
   btn.classList.add(ok?'correct':'wrong');
   if(!ok) bs.find(b=>b.textContent===correct)?.classList.add('correct');
-  fb.textContent=ok?T[LANG].fb_correct:T[LANG].st_wrong; fb.style.color=ok?'var(--ok)':'var(--bad)';
   rateStudy(ok);
+  fb.textContent=ok?T[LANG].fb_correct+' · '+studyProgress(study.cur.k):T[LANG].st_wrong; fb.style.color=ok?'var(--ok)':'var(--bad)';
   renderStudyBack(cardInfo(study.cur));
   $('stNext').classList.remove('hidden');
   setOpacity(0.5); draw();
